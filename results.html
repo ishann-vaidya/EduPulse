@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse — Results</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #f5f8fc;
+      --surface: rgba(255, 255, 255, 0.84);
+      --text: #15304b;
+      --muted: #67809b;
+      --teal: #0f766e;
+      --indigo: #3349b8;
+      --danger: #dc3d5a;
+      --warning: #d9891c;
+      --success: #1c9c69;
+      --shadow: 0 18px 50px rgba(33, 58, 102, 0.12);
+      --shadow-soft: 0 10px 30px rgba(33, 58, 102, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(18, 165, 155, 0.12), transparent 26%),
+        radial-gradient(circle at 90% 0%, rgba(85, 104, 229, 0.16), transparent 24%),
+        linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+      min-height: 100vh;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      top: -140px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(18, 165, 155, 0.95), rgba(18, 165, 155, 0));
+    }
+
+    body::after {
+      bottom: -180px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(85, 104, 229, 0.95), rgba(85, 104, 229, 0));
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 22px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(104, 129, 173, 0.15);
+      border-radius: 26px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-mark {
+      width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--indigo), var(--teal)); color: #fff;
+      box-shadow: 0 14px 28px rgba(51, 73, 184, 0.28);
+      flex: none;
+    }
+    .brand-mark svg { width: 28px; height: 28px; }
+    .brand-copy h1 { margin: 0; font-family: 'Space Grotesk', ui-sans-serif, sans-serif; letter-spacing: -0.03em; line-height: 1.1; }
+    .brand-copy p { margin: 4px 0 0; color: var(--muted); }
+
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill-note {
+      font-size: 0.82rem; color: var(--muted); padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76); border: 1px solid rgba(104, 129, 173, 0.14);
+    }
+
+    .progress {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 14px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(104, 129, 173, 0.14);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+    .progress-step {
+      display: flex; align-items: center; gap: 12px; padding: 16px 16px 16px 18px;
+      border-radius: 18px; background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(104, 129, 173, 0.12);
+      color: var(--muted);
+    }
+    .progress-step.active { color: var(--text); border-color: rgba(51, 73, 184, 0.2); }
+    .progress-icon {
+      width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(51, 73, 184, 0.12), rgba(18, 165, 155, 0.12)); color: var(--indigo);
+      flex: none;
+    }
+    .progress-icon svg { width: 20px; height: 20px; }
+    .progress-label { font-weight: 700; margin-bottom: 2px; }
+    .progress-sub { font-size: 0.9rem; }
+
+    .panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid rgba(104, 129, 173, 0.16);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 22px 22px 16px;
+      border-bottom: 1px solid rgba(104, 129, 173, 0.12);
+      display: flex; align-items: start; justify-content: space-between; gap: 14px;
+    }
+    .panel-header h2 { margin: 0; font-family: 'Space Grotesk', ui-sans-serif, sans-serif; letter-spacing: -0.03em; }
+    .panel-header p { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 22px 18px; }
+    .tab-btn {
+      border: 1px solid rgba(104, 129, 173, 0.18); background: rgba(255, 255, 255, 0.82); color: var(--muted);
+      border-radius: 16px; padding: 13px 16px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { color: #fff; background: linear-gradient(135deg, var(--indigo), var(--teal)); border-color: transparent; }
+    .results-body { padding: 0 22px 22px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .summary-card {
+      padding: 16px 18px; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 254, 0.96));
+      border: 1px solid rgba(104, 129, 173, 0.14); box-shadow: var(--shadow-soft);
+    }
+    .summary-card .label { color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; font-weight: 600; }
+    .summary-card .value { font-family: 'Space Grotesk', ui-sans-serif, sans-serif; font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -0.04em; font-weight: 700; line-height: 1; }
+    .summary-card .subvalue { margin-top: 10px; color: var(--muted); font-size: 0.92rem; }
+    .overview-toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+    }
+    .filter-group, .tone-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .filter-group select, .tone-select {
+      min-width: 220px; padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(104, 129, 173, 0.18);
+      background: rgba(255, 255, 255, 0.9); color: var(--text); outline: none;
+    }
+    .btn {
+      appearance: none; border: 0; cursor: pointer; border-radius: 14px; padding: 12px 16px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; white-space: nowrap;
+    }
+    .btn.primary { color: #fff; background: linear-gradient(135deg, var(--indigo), var(--teal)); }
+    .btn.secondary { color: var(--text); background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(104, 129, 173, 0.18); }
+    .btn.danger { color: #fff; background: linear-gradient(135deg, #dc3d5a, #f06c50); }
+    .btn.small { padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; }
+
+    .results-table-wrap { overflow: auto; border-radius: 20px; border: 1px solid rgba(104, 129, 173, 0.14); background: rgba(255, 255, 255, 0.84); }
+    table { width: 100%; border-collapse: collapse; min-width: 1080px; }
+    thead th {
+      position: sticky; top: 0; background: linear-gradient(180deg, #f7faff, #eef5fb); color: #4a6481;
+      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: left; padding: 14px 12px; border-bottom: 1px solid rgba(104, 129, 173, 0.12);
+    }
+    tbody td { border-bottom: 1px solid rgba(104, 129, 173, 0.1); padding: 10px 12px; vertical-align: middle; }
+    tbody tr:hover { background: rgba(18, 165, 155, 0.04); }
+
+    .score-pill, .badge, .chip {
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; white-space: nowrap;
+    }
+    .score-pill { padding: 6px 10px; min-width: 48px; color: #243a56; background: rgba(51, 73, 184, 0.09); border: 1px solid rgba(51, 73, 184, 0.08); }
+    .score-high { color: #0e6b49; background: rgba(28, 156, 105, 0.12); border-color: rgba(28, 156, 105, 0.18); }
+    .score-mid { color: #7d4e06; background: rgba(217, 137, 28, 0.12); border-color: rgba(217, 137, 28, 0.18); }
+    .score-low { color: #99162b; background: rgba(220, 61, 90, 0.12); border-color: rgba(220, 61, 90, 0.18); }
+    .score-na { color: #5f6f84; background: rgba(104, 129, 173, 0.1); border-color: rgba(104, 129, 173, 0.16); }
+    .badge { padding: 7px 10px; font-size: 0.82rem; line-height: 1; }
+    .risk-high { color: #99162b; background: rgba(220, 61, 90, 0.12); border: 1px solid rgba(220, 61, 90, 0.2); }
+    .risk-medium { color: #7d4e06; background: rgba(217, 137, 28, 0.12); border: 1px solid rgba(217, 137, 28, 0.2); }
+    .risk-low { color: #0e6b49; background: rgba(28, 156, 105, 0.12); border: 1px solid rgba(28, 156, 105, 0.2); }
+    .grade-a { background: rgba(28, 156, 105, 0.12); color: #0e6b49; border: 1px solid rgba(28, 156, 105, 0.18); }
+    .grade-b { background: rgba(18, 165, 155, 0.12); color: #0e6f6a; border: 1px solid rgba(18, 165, 155, 0.18); }
+    .grade-c { background: rgba(217, 137, 28, 0.12); color: #7d4e06; border: 1px solid rgba(217, 137, 28, 0.18); }
+    .grade-d, .grade-f { background: rgba(220, 61, 90, 0.12); color: #99162b; border: 1px solid rgba(220, 61, 90, 0.18); }
+    .trend-up { color: #0f7a54; } .trend-flat { color: #5f6f84; } .trend-down { color: #b14b15; }
+    .subject-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 7px 10px; font-size: 0.84rem; border: 1px solid transparent; }
+    .chip.weak { color: #99162b; background: rgba(220, 61, 90, 0.1); border-color: rgba(220, 61, 90, 0.18); }
+    .chip.strong { color: #0e6b49; background: rgba(28, 156, 105, 0.1); border-color: rgba(28, 156, 105, 0.18); }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .student-card {
+      border-radius: 22px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 254, 0.98));
+      border: 1px solid rgba(104, 129, 173, 0.16); box-shadow: var(--shadow-soft); padding: 18px;
+    }
+    .student-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .student-title { display: grid; gap: 8px; }
+    .student-title h3 { margin: 0; font-family: 'Space Grotesk', ui-sans-serif, sans-serif; letter-spacing: -0.03em; font-size: 1.2rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .trend-line { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 12px; }
+    .plan-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: #29435f; line-height: 1.5; }
+    .email-box { margin-top: 14px; padding: 14px; border-radius: 16px; background: rgba(18, 165, 155, 0.06); border: 1px solid rgba(18, 165, 155, 0.12); }
+    .email-subject { font-weight: 800; margin-bottom: 8px; color: #23496b; }
+    .email-body { white-space: pre-wrap; line-height: 1.6; color: #2f4c69; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    .empty-state {
+      display: grid; gap: 18px; place-items: center; text-align: center; padding: 44px 20px 26px;
+      border-radius: 24px; border: 1px dashed rgba(104, 129, 173, 0.22); background: rgba(255, 255, 255, 0.58);
+    }
+    .empty-state svg { width: min(100%, 290px); max-width: 290px; height: auto; color: var(--indigo); }
+    .empty-state h3 { margin: 0; font-family: 'Space Grotesk', ui-sans-serif, sans-serif; font-size: 1.35rem; letter-spacing: -0.03em; }
+    .empty-state p { margin: 0; max-width: 680px; color: var(--muted); line-height: 1.6; }
+
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(11, 23, 42, 0.42); backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 20;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-card {
+      width: min(760px, 100%); border-radius: 28px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 30px 80px rgba(13, 24, 42, 0.24); overflow: hidden;
+    }
+    .loading-head { padding: 20px 22px; background: linear-gradient(135deg, rgba(51, 73, 184, 0.12), rgba(18, 165, 155, 0.12)); border-bottom: 1px solid rgba(104, 129, 173, 0.14); }
+    .loading-head h3 { margin: 0; font-family: 'Space Grotesk', ui-sans-serif, sans-serif; font-size: 1.35rem; letter-spacing: -0.03em; }
+    .loading-head p { margin: 6px 0 0; color: var(--muted); }
+    .loading-body { padding: 18px 22px 22px; max-height: 60vh; overflow: auto; }
+    .progress-bar { height: 12px; border-radius: 999px; background: rgba(104, 129, 173, 0.12); overflow: hidden; margin-bottom: 18px; }
+    .progress-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--indigo), var(--teal)); width: 0%; transition: width 0.25s ease; }
+    .status-list { display: grid; gap: 10px; }
+    .status-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(104, 129, 173, 0.12);
+    }
+    .status-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .status-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(104, 129, 173, 0.25); flex: none; }
+    .status-dot.active { background: linear-gradient(135deg, var(--indigo), var(--teal)); box-shadow: 0 0 0 6px rgba(51, 73, 184, 0.12); animation: pulse 1.2s infinite; }
+    .status-dot.done { background: var(--success); }
+    .status-text strong { display: block; margin-bottom: 2px; }
+    .status-text span { color: var(--muted); font-size: 0.92rem; }
+    .status-label { font-weight: 800; color: var(--text); font-size: 0.92rem; }
+
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+    @media (max-width: 1180px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .nav { flex-direction: column; align-items: stretch; }
+      .nav-actions { justify-content: stretch; }
+      .progress { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .panel-header { flex-direction: column; }
+    }
+    @media (max-width: 640px) {
+      .shell { padding: 14px 12px 32px; }
+      .panel-header, .results-body, .tabs { padding-left: 16px; padding-right: 16px; }
+      .btn, .filter-group select, .tone-select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="nav">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10.5 12 6l8 4.5-8 4.5-8-4.5Z"></path>
+            <path d="M7 12.2V16c0 .9 2.2 2.5 5 2.5s5-1.6 5-2.5v-3.8"></path>
+            <path d="M19 10.5v4.2"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>EduPulse</h1>
+          <p>Results and Google exports</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="pill-note" id="pageNote">Loading saved class data...</div>
+        <a class="btn secondary" href="index.html">Back to input</a>
+      </div>
+    </header>
+
+    <section class="progress" aria-label="Workflow progress">
+      <div class="progress-step"><div class="progress-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16"></path><path d="M7 4h10v4H7z"></path><path d="M7 8 5 20h14L17 8"></path></svg></div><div><div class="progress-label">Input</div><div class="progress-sub">Stored from the first page</div></div></div>
+      <div class="progress-step"><div class="progress-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M4.2 5.2 7 8"></path><path d="M17 16l2.8 2.8"></path><path d="M3 12h4"></path><path d="M17 12h4"></path><path d="m4.2 18.8 2.8-2.8"></path><path d="m17 8 2.8-2.8"></path></svg></div><div><div class="progress-label">Analyze</div><div class="progress-sub">Claude processes each student</div></div></div>
+      <div class="progress-step active"><div class="progress-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"></path><path d="M6 16V9"></path><path d="M12 16V5"></path><path d="M18 16v-6"></path></svg></div><div><div class="progress-label">Results</div><div class="progress-sub">Exports for Google tools</div></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Results Dashboard</h2>
+          <p>Study plans, parent email drafts, and a class risk overview generated from your roster.</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Dashboard tabs">
+        <button class="tab-btn active" id="tab-overview" data-tab="overview" role="tab" aria-selected="true">Class Overview</button>
+        <button class="tab-btn" id="tab-plans" data-tab="plans" role="tab" aria-selected="false">Student Study Plans</button>
+        <button class="tab-btn" id="tab-emails" data-tab="emails" role="tab" aria-selected="false">Parent Emails</button>
+      </div>
+      <div class="results-body">
+        <div id="resultsContent"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay" aria-live="polite" aria-atomic="true">
+    <div class="loading-card">
+      <div class="loading-head">
+        <h3 id="loadingTitle">Analyzing class...</h3>
+        <p id="loadingSubtitle">Claude is generating structured progress insights for every student.</p>
+      </div>
+      <div class="loading-body">
+        <div class="progress-bar"><span id="loadingBar"></span></div>
+        <div class="status-list" id="statusList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const systemPrompt = 'You are EduPulse, an expert student progress analyst and academic coach. Analyze the student data provided and respond ONLY in valid JSON with no markdown, no backticks, no explanation. Follow the exact schema given.';
+    const analysisSchemaPrompt = `Return a single JSON object with this exact schema:\n{\n  "student_name": string,\n  "overall_grade": "A"|"B"|"C"|"D"|"F",\n  "risk_level": "High"|"Medium"|"Low",\n  "weak_subjects": string[],\n  "strong_subjects": string[],\n  "trend": "Improving"|"Stable"|"Declining",\n  "study_plan": string,\n  "parent_email_subject": string,\n  "parent_email_body": string,\n  "teacher_note": string\n}\n\nRules:\n- study_plan must be 3-4 actionable bullet points separated by line breaks, each beginning with a hyphen.\n- parent_email_body must be warm, encouraging, and specific. Mention weak areas and improvement steps.\n- teacher_note must be one concise sentence for teacher attention.`;
+    const emailRegenerationSchemaPrompt = `Return a single JSON object with this exact schema:\n{\n  "parent_email_subject": string,\n  "parent_email_body": string\n}\n\nRules:\n- Use a warm, professional tone.\n- Keep the body concise but specific.\n- Mention the student's weak areas, a positive framing, and next steps.`;
+
+    const state = {
+      apiKey: '',
+      className: '',
+      teacherName: '',
+      rows: [],
+      analyses: [],
+      activeTab: 'overview',
+      filter: 'all',
+      tone: 'Encouraging',
+      loading: false,
+      loadingProgress: []
+    };
+
+    const dom = {
+      pageNote: document.getElementById('pageNote'),
+      resultsContent: document.getElementById('resultsContent'),
+      tabOverview: document.getElementById('tab-overview'),
+      tabPlans: document.getElementById('tab-plans'),
+      tabEmails: document.getElementById('tab-emails'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      loadingTitle: document.getElementById('loadingTitle'),
+      loadingSubtitle: document.getElementById('loadingSubtitle'),
+      loadingBar: document.getElementById('loadingBar'),
+      statusList: document.getElementById('statusList')
+    };
+
+    function uid() { return Math.random().toString(36).slice(2, 10); }
+    function safeText(value) { return String(value ?? '').trim(); }
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+    function clampScore(value) { const n = Number.parseFloat(String(value).replace(/[^0-9.\-]/g, '')); return Number.isNaN(n) ? null : Math.min(100, Math.max(0, Math.round(n * 10) / 10)); }
+    function scoreToGrade(score) { if (score >= 90) return 'A'; if (score >= 80) return 'B'; if (score >= 70) return 'C'; if (score >= 60) return 'D'; return 'F'; }
+    function gradeClass(grade) { return `grade-${String(grade || '').toLowerCase()}`; }
+    function riskClass(risk) { return `risk-${String(risk || '').toLowerCase()}`; }
+    function scoreClass(score) { if (score === null || score === undefined || score === '') return 'score-na'; const number = Number(score); if (Number.isNaN(number)) return 'score-na'; if (number >= 85) return 'score-high'; if (number >= 70) return 'score-mid'; return 'score-low'; }
+    function trendMeta(trend) { if (trend === 'Improving') return { label: '↑ Improving', className: 'trend-up' }; if (trend === 'Declining') return { label: '↓ Declining', className: 'trend-down' }; return { label: '→ Stable', className: 'trend-flat' }; }
+    function inferTrend(scores, attendance) { const sorted = [...scores].sort((a, b) => a - b); const spread = sorted[sorted.length - 1] - sorted[0]; const topTwoAverage = (sorted[sorted.length - 1] + sorted[sorted.length - 2]) / 2; const bottomTwoAverage = (sorted[0] + sorted[1]) / 2; if (topTwoAverage - bottomTwoAverage >= 18 || (attendance >= 92 && sorted[0] >= 80)) return 'Improving'; if (spread <= 10 && attendance >= 78) return 'Stable'; if (sorted[0] < 65 || attendance < 78) return 'Declining'; return 'Stable'; }
+    function parseBullets(text) { return String(text || '').split(/\n+/).map((line) => line.replace(/^[-•*\s]+/, '').trim()).filter(Boolean); }
+
+    function localAnalysis(student) {
+      const scores = [student.math, student.science, student.english, student.history].filter((score) => score !== null);
+      const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+      const weak = [
+        ['Math', student.math], ['Science', student.science], ['English', student.english], ['History', student.history]
+      ].filter(([, score]) => score < 70).map(([name]) => name);
+      const strong = [
+        ['Math', student.math], ['Science', student.science], ['English', student.english], ['History', student.history]
+      ].filter(([, score]) => score >= 85).map(([name]) => name);
+      const trend = inferTrend(scores, student.attendance ?? 0);
+      const grade = scoreToGrade(average);
+      const risk = grade === 'A' || grade === 'B' ? (student.attendance < 82 ? 'Medium' : 'Low') : grade === 'C' ? (student.attendance < 80 ? 'High' : 'Medium') : (student.attendance < 75 ? 'High' : 'Medium');
+      const plan = [
+        `- Spend 20 minutes each day on ${weak.length ? weak.join(' and ') : 'core review'}.`,
+        '- Complete and review all classwork the same day to prevent backlogs.',
+        strong.length ? `- Use strengths in ${strong.join(' and ')} to build confidence.` : '- Build confidence with short, easy wins first.',
+        trend === 'Declining' ? '- Add a weekly check-in to rebuild momentum.' : trend === 'Improving' ? '- Keep the current routine and raise practice difficulty gradually.' : '- Keep a steady routine with one short review block after school.'
+      ].join('\n');
+      const email = makeLocalEmail(student, { weak_subjects: weak, strong_subjects: strong }, state.tone, state.teacherName, state.className);
+      return {
+        student_name: student.name,
+        overall_grade: grade,
+        risk_level: risk,
+        weak_subjects: weak,
+        strong_subjects: strong,
+        trend,
+        study_plan: plan,
+        parent_email_subject: email.parent_email_subject,
+        parent_email_body: email.parent_email_body,
+        teacher_note: `${student.name} needs targeted support in ${weak.join(', ') || 'core skills'} and attendance follow-up.`
+      };
+    }
+
+    function makeLocalEmail(student, analysis, tone, teacherName, className) {
+      const toneHints = {
+        Encouraging: 'The message should stay warm, reassuring, and forward-looking.',
+        Neutral: 'The message should stay factual, balanced, and professional.',
+        Urgent: 'The message should stay firm, direct, and action-oriented while remaining respectful.'
+      };
+      const subject = `${student.name}: Progress update for ${className || 'class'}`;
+      const weak = analysis.weak_subjects.length ? analysis.weak_subjects.join(', ') : 'overall consistency';
+      const strong = analysis.strong_subjects.length ? analysis.strong_subjects.join(', ') : 'current classroom strengths';
+      const body = [
+        'Hello,',
+        '',
+        `I am sharing an update on ${student.name}'s progress in ${className || 'class'}. ${toneHints[tone] || toneHints.Encouraging}`,
+        '',
+        `${student.name} is showing strength in ${strong} while needing extra support in ${weak}.`,
+        '',
+        'Next steps:',
+        '- Review the class feedback with your child this week.',
+        '- Set a short daily study routine focused on the weaker areas.',
+        '- Encourage assignment completion on time and steady attendance.',
+        '',
+        'Please let me know if you would like to schedule a meeting to discuss a support plan.',
+        '',
+        'Best,',
+        teacherName || 'Teacher'
+      ].join('\n');
+      return { parent_email_subject: subject, parent_email_body: body };
+    }
+
+    function normalizeAnalysis(response, student) {
+      return {
+        student_name: safeText(response.student_name) || student.name,
+        overall_grade: ['A', 'B', 'C', 'D', 'F'].includes(response.overall_grade) ? response.overall_grade : 'C',
+        risk_level: ['High', 'Medium', 'Low'].includes(response.risk_level) ? response.risk_level : 'Medium',
+        weak_subjects: Array.isArray(response.weak_subjects) ? response.weak_subjects.map((value) => safeText(value)).filter(Boolean) : [],
+        strong_subjects: Array.isArray(response.strong_subjects) ? response.strong_subjects.map((value) => safeText(value)).filter(Boolean) : [],
+        trend: ['Improving', 'Stable', 'Declining'].includes(response.trend) ? response.trend : 'Stable',
+        study_plan: safeText(response.study_plan),
+        parent_email_subject: safeText(response.parent_email_subject),
+        parent_email_body: safeText(response.parent_email_body),
+        teacher_note: safeText(response.teacher_note)
+      };
+    }
+
+    function normalizeEmailResponse(response, fallback) {
+      return {
+        parent_email_subject: safeText(response.parent_email_subject) || fallback.parent_email_subject,
+        parent_email_body: safeText(response.parent_email_body) || fallback.parent_email_body
+      };
+    }
+
+    function extractFirstJsonObject(text) {
+      const source = String(text ?? '').trim();
+      const firstBrace = source.indexOf('{');
+      const lastBrace = source.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) throw new Error('No JSON object found.');
+      return JSON.parse(source.slice(firstBrace, lastBrace + 1));
+    }
+
+    async function callClaude(system, userPrompt, maxTokens = 1000) {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': state.apiKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: maxTokens,
+          system,
+          messages: [{ role: 'user', content: [{ type: 'text', text: userPrompt }] }]
+        })
+      });
+      if (!response.ok) throw new Error(await response.text());
+      const data = await response.json();
+      const text = data?.content?.map((part) => part.text ?? '').join('') ?? '';
+      return extractFirstJsonObject(text);
+    }
+
+    function buildStudentPrompt(student, className, teacherName) {
+      return `${analysisSchemaPrompt}\n\nClass name: ${className || 'Unspecified class'}\nTeacher: ${teacherName || 'Unspecified teacher'}\nStudent record:\n${JSON.stringify({
+        student_name: student.name,
+        math: student.math,
+        science: student.science,
+        english: student.english,
+        history: student.history,
+        attendance: student.attendance
+      }, null, 2)}`;
+    }
+
+    function buildEmailPrompt(student, analysis, tone, className, teacherName) {
+      return `${emailRegenerationSchemaPrompt}\n\nTone: ${tone}\nClass name: ${className || 'Unspecified class'}\nTeacher: ${teacherName || 'Unspecified teacher'}\nStudent record:\n${JSON.stringify({
+        student_name: student.name,
+        math: student.math,
+        science: student.science,
+        english: student.english,
+        history: student.history,
+        attendance: student.attendance,
+        overall_grade: analysis.overall_grade,
+        risk_level: analysis.risk_level,
+        weak_subjects: analysis.weak_subjects,
+        strong_subjects: analysis.strong_subjects,
+        trend: analysis.trend,
+        teacher_note: analysis.teacher_note
+      }, null, 2)}`;
+    }
+
+    function buildSheetTsv() {
+      const header = ['Student', 'Math', 'Science', 'English', 'History', 'Attendance %', 'Grade', 'Risk', 'Trend', 'Teacher Note'];
+      const rows = state.analyses.map((analysis) => {
+        const row = state.rows.find((item) => item.name === analysis.student_name) || state.rows[0] || null;
+        return [analysis.student_name, row?.math ?? '', row?.science ?? '', row?.english ?? '', row?.history ?? '', row?.attendance ?? '', analysis.overall_grade, analysis.risk_level, analysis.trend, analysis.teacher_note].join('\t');
+      });
+      return [header.join('\t'), ...rows].join('\n');
+    }
+
+    function buildStudyPlanDoc(singleAnalysis) {
+      const row = state.rows.find((item) => item.name === singleAnalysis.student_name) || state.rows[0] || null;
+      return [
+        `${singleAnalysis.student_name} — Study Plan`,
+        `Grade: ${singleAnalysis.overall_grade}   Risk: ${singleAnalysis.risk_level}   Trend: ${singleAnalysis.trend}`,
+        `Attendance: ${row?.attendance ?? '--'}%`,
+        '',
+        'Weak subjects: ' + (singleAnalysis.weak_subjects.length ? singleAnalysis.weak_subjects.join(', ') : 'None identified'),
+        'Strong subjects: ' + (singleAnalysis.strong_subjects.length ? singleAnalysis.strong_subjects.join(', ') : 'None identified'),
+        '',
+        'Study plan:',
+        ...parseBullets(singleAnalysis.study_plan).map((item) => `• ${item}`),
+        '',
+        'Teacher note:',
+        singleAnalysis.teacher_note
+      ].join('\n');
+    }
+
+    function buildAllStudyPlansDoc() {
+      return [
+        `${state.className || 'Class'} — All Study Plans`,
+        `Teacher: ${state.teacherName || 'Teacher'}`,
+        '',
+        ...state.analyses.map((analysis) => `${buildStudyPlanDoc(analysis)}\n\n---\n`)
+      ].join('\n');
+    }
+
+    function openUrl(url) { window.open(url, '_blank', 'noopener,noreferrer'); }
+    function openGoogleSheetsExport() { openUrl(`https://docs.google.com/spreadsheets/create?data=${encodeURIComponent(buildSheetTsv())}`); }
+    function openGoogleDocForStudent(analysis) { openUrl(`https://docs.google.com/document/create?text=${encodeURIComponent(buildStudyPlanDoc(analysis))}`); }
+    function openGoogleDocForAllPlans() { openUrl(`https://docs.google.com/document/create?text=${encodeURIComponent(buildAllStudyPlansDoc())}`); }
+    function openGmailCompose(analysis) { openUrl(`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(analysis.parent_email_subject)}&body=${encodeURIComponent(analysis.parent_email_body)}`); }
+    function openCalendarForStudent(analysis) {
+      const url = new URL('https://calendar.google.com/calendar/render');
+      url.searchParams.set('action', 'TEMPLATE');
+      url.searchParams.set('text', `Parent Meeting - ${analysis.student_name}`);
+      url.searchParams.set('details', `Discuss ${analysis.student_name}'s progress, classroom supports, and next steps for ${state.className || 'class'}.\n\nTeacher note: ${analysis.teacher_note}`);
+      url.searchParams.set('location', 'School conference room');
+      openUrl(url.toString());
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const textarea = document.createElement('textarea');
+        textarea.value = text; textarea.setAttribute('readonly', 'true'); textarea.style.position = 'fixed'; textarea.style.left = '-9999px'; document.body.appendChild(textarea); textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea);
+      }
+    }
+
+    function showToast(title, message) {
+      const node = document.createElement('div');
+      node.className = 'toast-card';
+      node.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:30;padding:14px 16px;border-radius:16px;background:rgba(17,28,46,0.92);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,0.24);';
+      node.innerHTML = `<strong style="display:block;margin-bottom:4px;">${escapeHtml(title)}</strong><div>${escapeHtml(message)}</div>`;
+      document.body.appendChild(node);
+      setTimeout(() => node.remove(), 2400);
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      dom.tabOverview.classList.toggle('active', tab === 'overview');
+      dom.tabPlans.classList.toggle('active', tab === 'plans');
+      dom.tabEmails.classList.toggle('active', tab === 'emails');
+      dom.tabOverview.setAttribute('aria-selected', tab === 'overview' ? 'true' : 'false');
+      dom.tabPlans.setAttribute('aria-selected', tab === 'plans' ? 'true' : 'false');
+      dom.tabEmails.setAttribute('aria-selected', tab === 'emails' ? 'true' : 'false');
+      renderResults();
+    }
+
+    function setLoading(loading, title, subtitle) {
+      state.loading = loading;
+      dom.loadingOverlay.classList.toggle('show', loading);
+      dom.loadingTitle.textContent = title || 'Analyzing class...';
+      dom.loadingSubtitle.textContent = subtitle || 'Claude is generating structured progress insights for every student.';
+      renderLoadingStatus();
+    }
+
+    function renderLoadingStatus() {
+      const total = state.loadingProgress.length || 0;
+      const completed = state.loadingProgress.filter((item) => item.status === 'done').length;
+      dom.loadingBar.style.width = total ? `${Math.round((completed / total) * 100)}%` : '0%';
+      dom.statusList.innerHTML = state.loadingProgress.map((item, index) => `
+        <div class="status-item">
+          <div class="status-left">
+            <div class="status-dot ${item.status === 'active' ? 'active' : item.status === 'done' ? 'done' : ''}"></div>
+            <div class="status-text">
+              <strong>${escapeHtml(item.name || `Student ${index + 1}`)}</strong>
+              <span>${escapeHtml(item.message || 'Queued')}</span>
+            </div>
+          </div>
+          <div class="status-label">${item.status === 'done' ? 'Done' : item.status === 'active' ? 'Analyzing…' : 'Waiting'}</div>
+        </div>
+      `).join('');
+    }
+
+    function computeSummary() {
+      const entries = state.analyses.map((analysis) => {
+        const row = state.rows.find((item) => item.name === analysis.student_name);
+        const scores = row ? [row.math, row.science, row.english, row.history].filter((score) => score !== null) : [];
+        return { analysis, average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0 };
+      });
+      const totalStudents = state.rows.length;
+      const atRiskCount = state.analyses.filter((analysis) => analysis.risk_level === 'High').length;
+      const classAverage = entries.length ? entries.reduce((sum, entry) => sum + entry.average, 0) / entries.length : 0;
+      const top = entries.length ? entries.reduce((best, current) => (current.average > best.average ? current : best), entries[0]) : null;
+      return { totalStudents, atRiskCount, classAverage, top };
+    }
+
+    function filteredAnalyses() {
+      if (state.filter === 'high') return state.analyses.filter((analysis) => analysis.risk_level === 'High');
+      if (state.filter === 'declining') return state.analyses.filter((analysis) => analysis.trend === 'Declining');
+      return state.analyses;
+    }
+
+    function renderResults() {
+      const summary = computeSummary();
+      if (!state.analyses.length) {
+        dom.resultsContent.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="54" y="36" width="212" height="142" rx="22" fill="rgba(51,73,184,0.08)" stroke="currentColor" stroke-width="2"/>
+              <rect x="76" y="58" width="90" height="18" rx="9" fill="rgba(18,165,155,0.18)"/>
+              <rect x="76" y="90" width="168" height="12" rx="6" fill="rgba(51,73,184,0.16)"/>
+              <rect x="76" y="114" width="148" height="12" rx="6" fill="rgba(51,73,184,0.12)"/>
+              <rect x="76" y="138" width="120" height="12" rx="6" fill="rgba(51,73,184,0.1)"/>
+              <circle cx="114" cy="188" r="14" fill="rgba(18,165,155,0.18)" stroke="currentColor" stroke-width="2"/>
+              <path d="M105 188h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M114 179v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <h3>No saved roster found</h3>
+              <p>Go back to the input page, enter your roster, and click Analyze to generate the dashboard.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.activeTab === 'overview') {
+        const rowsHtml = filteredAnalyses().map((analysis) => {
+          const row = state.rows.find((item) => item.name === analysis.student_name) || state.rows[0] || null;
+          const trend = trendMeta(analysis.trend);
+          return `
+            <tr>
+              <td>${escapeHtml(analysis.student_name)}</td>
+              <td><span class="score-pill ${scoreClass(row?.math)}">${escapeHtml(row?.math ?? '--')}</span></td>
+              <td><span class="score-pill ${scoreClass(row?.science)}">${escapeHtml(row?.science ?? '--')}</span></td>
+              <td><span class="score-pill ${scoreClass(row?.english)}">${escapeHtml(row?.english ?? '--')}</span></td>
+              <td><span class="score-pill ${scoreClass(row?.history)}">${escapeHtml(row?.history ?? '--')}</span></td>
+              <td><span class="score-pill ${scoreClass(row?.attendance)}">${escapeHtml(row?.attendance ?? '--')}</span></td>
+              <td><span class="badge ${riskClass(analysis.risk_level)}">${escapeHtml(analysis.risk_level)}</span></td>
+              <td><span class="trend-line ${trend.className}" style="margin:0; font-weight:700;">${escapeHtml(trend.label)}</span></td>
+              <td><span class="badge ${gradeClass(analysis.overall_grade)}">${escapeHtml(analysis.overall_grade)}</span></td>
+              <td><div class="subject-pills">${(analysis.weak_subjects || []).map((subject) => `<span class="chip weak">${escapeHtml(subject)}</span>`).join('') || '<span style="color:var(--muted)">None</span>'}</div></td>
+              <td><div class="subject-pills">${(analysis.strong_subjects || []).map((subject) => `<span class="chip strong">${escapeHtml(subject)}</span>`).join('') || '<span style="color:var(--muted)">None</span>'}</div></td>
+            </tr>`;
+        }).join('');
+
+        dom.resultsContent.innerHTML = `
+          <div class="summary-grid">
+            <div class="summary-card"><div class="label">Total Students</div><div class="value">${summary.totalStudents}</div><div class="subvalue">Students in the roster</div></div>
+            <div class="summary-card"><div class="label">At-Risk Count</div><div class="value">${summary.atRiskCount}</div><div class="subvalue">High-risk students flagged</div></div>
+            <div class="summary-card"><div class="label">Class Average</div><div class="value">${summary.classAverage ? summary.classAverage.toFixed(1) + '%' : '--'}</div><div class="subvalue">Mean subject score</div></div>
+            <div class="summary-card"><div class="label">Top Performer</div><div class="value">${summary.top ? escapeHtml(summary.top.analysis.student_name) : '--'}</div><div class="subvalue">${summary.top ? summary.top.average.toFixed(1) + '% average' : 'No data yet'}</div></div>
+          </div>
+          <div class="overview-toolbar">
+            <div class="filter-group"><label for="riskFilter">Risk filter</label><select id="riskFilter"><option value="all" ${state.filter === 'all' ? 'selected' : ''}>Show all</option><option value="high" ${state.filter === 'high' ? 'selected' : ''}>High Risk Only</option><option value="declining" ${state.filter === 'declining' ? 'selected' : ''}>Declining Trend</option></select></div>
+            <button class="btn secondary small" data-action="export-sheets" type="button">Export to Google Sheets</button>
+          </div>
+          <div class="results-table-wrap">
+            <table aria-label="Class overview table">
+              <thead><tr><th>Student</th><th>Math</th><th>Science</th><th>English</th><th>History</th><th>Attendance</th><th>Risk</th><th>Trend</th><th>Grade</th><th>Weak Subjects</th><th>Strong Subjects</th></tr></thead>
+              <tbody>${rowsHtml || '<tr><td colspan="11" style="padding:22px;color:var(--muted);">No students match this filter.</td></tr>'}</tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      if (state.activeTab === 'plans') {
+        const cards = state.analyses.map((analysis) => {
+          const row = state.rows.find((item) => item.name === analysis.student_name);
+          const trend = trendMeta(analysis.trend);
+          const planItems = parseBullets(analysis.study_plan);
+          const meetingButton = analysis.risk_level === 'High' ? `<button class="btn danger small" data-action="calendar" data-student="${escapeHtml(analysis.student_name)}" type="button">Schedule Parent Meeting</button>` : '';
+          return `
+            <article class="student-card">
+              <div class="student-card-head">
+                <div class="student-title"><h3>${escapeHtml(analysis.student_name)}</h3><div class="badge-row"><span class="badge ${gradeClass(analysis.overall_grade)}">Grade ${escapeHtml(analysis.overall_grade)}</span><span class="badge ${riskClass(analysis.risk_level)}">${escapeHtml(analysis.risk_level)} Risk</span></div></div>
+                <button class="btn secondary small" data-action="student-doc" data-student="${escapeHtml(analysis.student_name)}" type="button">Open in Google Docs</button>
+              </div>
+              <div class="badge-row" style="margin-bottom:12px;">${(analysis.weak_subjects || []).map((subject) => `<span class="chip weak">${escapeHtml(subject)}</span>`).join('') || '<span style="color:var(--muted)">No weak subjects flagged</span>'}</div>
+              <div class="badge-row" style="margin-bottom:12px;">${(analysis.strong_subjects || []).map((subject) => `<span class="chip strong">${escapeHtml(subject)}</span>`).join('') || '<span style="color:var(--muted)">No strong subjects flagged</span>'}</div>
+              <div class="trend-line ${trend.className}">${escapeHtml(trend.label)}</div>
+              <div style="color:var(--muted);margin-bottom:10px;">Attendance: ${escapeHtml(row?.attendance ?? '--')}%</div>
+              <ol class="plan-list">${planItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ol>
+              <div class="card-actions"><button class="btn secondary small" data-action="gmail" data-student="${escapeHtml(analysis.student_name)}" type="button">Open in Gmail</button><button class="btn secondary small" data-action="copy-plan" data-student="${escapeHtml(analysis.student_name)}" type="button">Copy Study Plan</button>${meetingButton}</div>
+            </article>`;
+        }).join('');
+        dom.resultsContent.innerHTML = `<div class="overview-toolbar"><div style="color:var(--muted)">Each card is ready for conferences or export into a shared Google Doc.</div><button class="btn secondary small" data-action="export-all-docs" type="button">Export All Plans</button></div><div class="cards-grid">${cards}</div>`;
+        return;
+      }
+
+      const emailToolbar = `
+        <div class="overview-toolbar">
+          <div class="tone-row" style="width:100%;justify-content:space-between;">
+            <div><strong>Parent email tone</strong><div style="color:var(--muted);font-size:0.92rem;">Changing the tone regenerates all drafts through Claude.</div></div>
+            <select class="tone-select" id="toneSelect"><option value="Encouraging" ${state.tone === 'Encouraging' ? 'selected' : ''}>Encouraging</option><option value="Neutral" ${state.tone === 'Neutral' ? 'selected' : ''}>Neutral</option><option value="Urgent" ${state.tone === 'Urgent' ? 'selected' : ''}>Urgent</option></select>
+          </div>
+        </div>`;
+
+      const cards = state.analyses.map((analysis) => {
+        const row = state.rows.find((item) => item.name === analysis.student_name);
+        const meeting = analysis.risk_level === 'High' ? `<button class="btn danger small" data-action="calendar" data-student="${escapeHtml(analysis.student_name)}" type="button">Schedule Parent Meeting</button>` : '';
+        return `
+          <article class="student-card">
+            <div class="student-card-head">
+              <div class="student-title"><h3>${escapeHtml(analysis.student_name)}</h3><div class="badge-row"><span class="badge ${gradeClass(analysis.overall_grade)}">Grade ${escapeHtml(analysis.overall_grade)}</span><span class="badge ${riskClass(analysis.risk_level)}">${escapeHtml(analysis.risk_level)} Risk</span></div></div>
+              <button class="btn secondary small" data-action="gmail" data-student="${escapeHtml(analysis.student_name)}" type="button">Open in Gmail</button>
+            </div>
+            <div style="color:var(--muted);margin-bottom:10px;">Attendance: ${escapeHtml(row?.attendance ?? '--')}%</div>
+            <div class="email-box"><div class="email-subject">Subject: ${escapeHtml(analysis.parent_email_subject || '')}</div><div class="email-body">${escapeHtml(analysis.parent_email_body || '')}</div></div>
+            <div class="card-actions"><button class="btn secondary small" data-action="copy-email" data-student="${escapeHtml(analysis.student_name)}" type="button">Copy Email</button>${meeting}</div>
+          </article>`;
+      }).join('');
+      dom.resultsContent.innerHTML = emailToolbar + `<div class="cards-grid">${cards}</div>`;
+    }
+
+    async function analyzeStudent(student) {
+      const prompt = buildStudentPrompt(student, state.className, state.teacherName);
+      if (!state.apiKey) return localAnalysis(student);
+      try { return normalizeAnalysis(await callClaude(systemPrompt, prompt, 1000), student); }
+      catch { return localAnalysis(student); }
+    }
+
+    async function regenerateEmailsForTone() {
+      if (!state.analyses.length) return;
+      setLoading(true, 'Regenerating emails...', `Updating parent email drafts in ${state.tone} tone.`);
+      state.loadingProgress = state.analyses.map((analysis) => ({ name: analysis.student_name, message: 'Queued', status: 'queued' }));
+      renderLoadingStatus();
+      const updated = await Promise.all(state.analyses.map(async (analysis, index) => {
+        const student = state.rows.find((row) => row.name === analysis.student_name);
+        if (!student) return analysis;
+        state.loadingProgress[index].status = 'active';
+        state.loadingProgress[index].message = `Regenerating ${state.tone.toLowerCase()} email...`;
+        renderLoadingStatus();
+        const fallback = makeLocalEmail(student, analysis, state.tone, state.teacherName, state.className);
+        if (!state.apiKey) {
+          state.loadingProgress[index].status = 'done';
+          state.loadingProgress[index].message = 'Email updated locally';
+          renderLoadingStatus();
+          return { ...analysis, ...fallback };
+        }
+        try {
+          const response = await callClaude(systemPrompt, buildEmailPrompt(student, analysis, state.tone, state.className, state.teacherName), 700);
+          const email = normalizeEmailResponse(response, fallback);
+          state.loadingProgress[index].status = 'done';
+          state.loadingProgress[index].message = 'Claude email updated';
+          renderLoadingStatus();
+          return { ...analysis, ...email };
+        } catch {
+          state.loadingProgress[index].status = 'done';
+          state.loadingProgress[index].message = 'Fallback email updated';
+          renderLoadingStatus();
+          return { ...analysis, ...fallback };
+        }
+      }));
+      state.analyses = updated;
+      sessionStorage.setItem('edupulseResults', JSON.stringify({ className: state.className, teacherName: state.teacherName, rows: state.rows, analyses: state.analyses, tone: state.tone }));
+      setLoading(false);
+      renderResults();
+      showToast('Emails updated', `Parent drafts refreshed in ${state.tone} tone.`);
+    }
+
+    async function runAnalysis() {
+      const payload = sessionStorage.getItem('edupulsePayload');
+      const results = payload ? JSON.parse(payload) : null;
+      if (!results || !Array.isArray(results.rows) || !results.rows.length) {
+        dom.pageNote.textContent = 'No roster saved';
+        renderResults();
+        return;
+      }
+
+      state.apiKey = safeText(results.apiKey);
+      state.className = safeText(results.className);
+      state.teacherName = safeText(results.teacherName);
+      state.rows = results.rows.map((row) => ({
+        id: row.id || uid(),
+        name: safeText(row.name),
+        math: clampScore(row.math),
+        science: clampScore(row.science),
+        english: clampScore(row.english),
+        history: clampScore(row.history),
+        attendance: clampScore(row.attendance)
+      }));
+
+      dom.pageNote.textContent = `${state.className || 'Class'} • ${state.teacherName || 'Teacher'}`;
+      const saved = sessionStorage.getItem('edupulseResults');
+      if (saved) {
+        const stored = JSON.parse(saved);
+        if (stored && Array.isArray(stored.analyses) && stored.analyses.length === state.rows.length) {
+          state.analyses = stored.analyses;
+          state.tone = stored.tone || 'Encouraging';
+          renderResults();
+          return;
+        }
+      }
+
+      state.loadingProgress = state.rows.map((row) => ({ name: row.name, message: 'Queued for analysis', status: 'queued' }));
+      setLoading(true, 'Analyzing class...', 'Claude is generating structured progress insights for every student.');
+      renderLoadingStatus();
+      const analyses = await Promise.all(state.rows.map(async (row, index) => {
+        state.loadingProgress[index].status = 'active';
+        state.loadingProgress[index].message = 'Analyzing score pattern, risk, and coaching plan...';
+        renderLoadingStatus();
+        const analysis = await analyzeStudent(row);
+        state.loadingProgress[index].status = 'done';
+        state.loadingProgress[index].message = analysis.risk_level === 'High' ? 'Risk flagged and intervention drafted' : 'Plan and email drafted';
+        renderLoadingStatus();
+        return analysis;
+      }));
+      state.analyses = analyses;
+      sessionStorage.setItem('edupulseResults', JSON.stringify({ className: state.className, teacherName: state.teacherName, rows: state.rows, analyses: state.analyses, tone: state.tone }));
+      setLoading(false);
+      renderResults();
+    }
+
+    function attachEvents() {
+      dom.tabOverview.addEventListener('click', () => setTab('overview'));
+      dom.tabPlans.addEventListener('click', () => setTab('plans'));
+      dom.tabEmails.addEventListener('click', () => setTab('emails'));
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        const studentName = button.dataset.student;
+        if (action === 'export-sheets') return openGoogleSheetsExport();
+        if (action === 'export-all-docs') return openGoogleDocForAllPlans();
+        if (action === 'student-doc') return openGoogleDocForStudent(state.analyses.find((item) => item.student_name === studentName));
+        if (action === 'gmail') return openGmailCompose(state.analyses.find((item) => item.student_name === studentName));
+        if (action === 'copy-email') {
+          const analysis = state.analyses.find((item) => item.student_name === studentName);
+          if (!analysis) return;
+          copyText(`Subject: ${analysis.parent_email_subject}\n\n${analysis.parent_email_body}`);
+          showToast('Email copied', `${analysis.student_name}'s email is on the clipboard.`);
+          return;
+        }
+        if (action === 'copy-plan') {
+          const analysis = state.analyses.find((item) => item.student_name === studentName);
+          if (!analysis) return;
+          copyText(buildStudyPlanDoc(analysis));
+          showToast('Study plan copied', `${analysis.student_name}'s plan is on the clipboard.`);
+          return;
+        }
+        if (action === 'calendar') return openCalendarForStudent(state.analyses.find((item) => item.student_name === studentName));
+      });
+      document.addEventListener('change', (event) => {
+        if (event.target.id === 'riskFilter') {
+          state.filter = event.target.value;
+          renderResults();
+        }
+        if (event.target.id === 'toneSelect') {
+          state.tone = event.target.value;
+          regenerateEmailsForTone();
+        }
+      });
+    }
+
+    async function init() {
+      attachEvents();
+      const payload = sessionStorage.getItem('edupulsePayload');
+      if (!payload) {
+        dom.pageNote.textContent = 'No saved data';
+        renderResults();
+        return;
+      }
+      await runAnalysis();
+    }
+
+    init();
+  </script>
+</body>
+</html>
